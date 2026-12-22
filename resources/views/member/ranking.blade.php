@@ -79,7 +79,12 @@
                             {{ $intVal !== null ? $intVal : '—' }}<span class="text-xs text-[#7c807a] font-sans font-normal">{{ $intVal !== null ? '/5' : '' }}</span>
                         </div>
                         @if ($intVal !== null && isset($scaleLabels[$intVal]))
-                            <div class="text-[10px] font-semibold text-[#15803d] dark:text-[#4ade80] mt-0.5">{{ $scaleLabels[$intVal] }}</div>
+                            <div class="text-[10px] font-semibold text-[#15803d] dark:text-[#4ade80] mt-0.5 tabular">
+                                {{ $scaleLabels[$intVal] }}
+                                @if (isset($myContributions[$c->id]))
+                                    · +{{ number_format($myContributions[$c->id] * 100, 1) }}%
+                                @endif
+                            </div>
                         @endif
                     </div>
                 </div>

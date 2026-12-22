@@ -109,13 +109,17 @@
                         @csrf
                         @method('PUT')
                         @foreach ($c->subCriteria as $idx => $sub)
-                            <div class="flex items-center gap-2.5">
+                            @php $estPct = round(($sub->nilai / 5) * ($c->bobot * 100), 1); @endphp
+                            <div class="flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-sm border divider font-display font-bold text-sm flex items-center justify-center shrink-0 tabular">
                                     {{ $sub->nilai }}
                                 </span>
                                 <input type="hidden" name="rubrik[{{ $idx }}][id]" value="{{ $sub->id }}">
                                 <input type="text" name="rubrik[{{ $idx }}][label]" value="{{ $sub->label }}" required
                                     class="field-input w-full rounded-md px-3 py-1.5 text-xs">
+                                <span class="w-12 text-right font-mono font-bold text-[11px] text-[#15803d] dark:text-[#4ade80] shrink-0 tabular" title="Sumbangan jika nilai tertinggi kelompok = 5">
+                                    {{ rtrim(rtrim(number_format($estPct, 1), '0'), '.') }}%
+                                </span>
                             </div>
                         @endforeach
                         <div class="pt-2 flex justify-end">

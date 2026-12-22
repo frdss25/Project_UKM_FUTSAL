@@ -7,11 +7,12 @@ use App\Models\Assessment;
 use App\Models\Criteria;
 use App\Models\Period;
 use App\Models\SawResult;
+use App\Services\SawService;
 use Illuminate\Support\Facades\Auth;
 
 class RankingController extends Controller
 {
-    public function index()
+    public function index(SawService $saw)
     {
         $member = Auth::user()->member;
         $kategori = $member ? $member->kategori() : 'pemain';
@@ -23,6 +24,7 @@ class RankingController extends Controller
             ->get();
 
         $myScores = collect();
+        $myContributions = [];
         $myResult = null;
 
         if ($activePeriod && $member) {
@@ -34,6 +36,16 @@ class RankingController extends Controller
             $myResult = SawResult::where('period_id', $activePeriod->id)
                 ->where('member_id', $member->id)
                 ->first();
+
+            if ($myResult) {
+                $computed = $saw->computeByCategory($activePeriod, $kategori);
+                foreach ($computed['results'] as $row) {
+                    if ($row['member']->id === $member->id) {
+                        $myContributions = $row['weighted'];
+                        break;
+                    }
+                }
+            }
         }
 
         return view('member.ranking', compact(
@@ -42,6 +54,7 @@ class RankingController extends Controller
             'activePeriod',
             'criteria',
             'myScores',
+            'myContributions',
             'myResult'
         ));
     }

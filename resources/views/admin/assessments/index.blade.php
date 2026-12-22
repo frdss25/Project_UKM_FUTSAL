@@ -93,9 +93,14 @@
                         </div>
                         <ul class="space-y-1 text-[#4b4f4a] dark:text-[#aeb6b0]">
                             @foreach ($c->subCriteria as $sub)
-                                <li><strong class="font-mono text-[#15803d] dark:text-[#4ade80]">{{ $sub->nilai }}</strong> = {{ $sub->label }}</li>
+                                @php $estPct = round(($sub->nilai / 5) * ($c->bobot * 100), 1); @endphp
+                                <li class="flex items-start justify-between gap-2">
+                                    <span><strong class="font-mono text-[#15803d] dark:text-[#4ade80]">{{ $sub->nilai }}</strong> = {{ $sub->label }}</span>
+                                    <span class="font-mono font-bold text-[11px] text-[#15803d] dark:text-[#4ade80] shrink-0 tabular">+{{ rtrim(rtrim(number_format($estPct, 1), '0'), '.') }}%</span>
+                                </li>
                             @endforeach
                         </ul>
+                        <p class="text-[10px] text-[#7c807a] mt-2">Estimasi sumbangan jika nilai tertinggi kelompok = 5.</p>
                     </div>
                 @endforeach
             </div>
