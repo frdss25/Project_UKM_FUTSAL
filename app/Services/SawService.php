@@ -14,36 +14,63 @@ use Illuminate\Support\Facades\DB;
 class SawService
 {
     /**
-     * Sinkronisasi data kehadiran QR (sesi jenis 'latihan') ke kriteria auto-attendance (C1).
-     * Skala konversi sesuai BOOK_INDUK.md:
+     * Sinkronisasi data kehadiran QR (semua sesi latihan + kegiatan pada periode)
+     * ke kriteria Kedisiplinan (is_auto_attendance = true) untuk kategori Pemain (P5) & Kiper (K4).
+     * Mengikuti alur Gambar 3.2 & Tabel 3.3:
      * 81-100% => 5, 61-80% => 4, 41-60% => 3, 21-40% => 2, 0-20% => 1.
      */
     public function syncAttendanceToCriteria(Period $period): array
     {
-        $criteria = Criteria::where('is_auto_attendance', true)->first();
-        if (! $criteria) {
-            return ['ok' => false, 'message' => 'Tidak ada kriteria yang ditandai otomatis dari kehadiran QR.'];
+        $sessions = TrainingSession::where('period_id', $period->id)->get(['id', 'tanggal']);
+        $totalAllSessions = $sessions->count();
+
+        if ($totalAllSessions === 0) {
+            return ['ok' => false, 'message' => 'Belum ada sesi absensi (latihan/kegiatan) pada periode ini.'];
         }
 
-        $sessionIds = TrainingSession::where('period_id', $period->id)
-            ->where('jenis', 'latihan')
-            ->pluck('id');
-
-        $totalSessions = $sessionIds->count();
-        if ($totalSessions === 0) {
-            return ['ok' => false, 'message' => 'Belum ada sesi latihan pada periode ini untuk disinkronkan.'];
+        $autoCriteria = Criteria::where('is_auto_attendance', true)->get()->keyBy('kategori');
+        if ($autoCriteria->isEmpty()) {
+            return ['ok' => false, 'message' => 'Tidak ada kriteria Kedisiplinan otomatis yang ditemukan.'];
         }
 
         $members = Member::where('status', 'aktif')->get();
+        $syncedCount = 0;
+        $skippedNewCount = 0;
 
-        DB::transaction(function () use ($period, $criteria, $sessionIds, $totalSessions, $members) {
+        DB::transaction(function () use ($period, $autoCriteria, $sessions, $members, &$syncedCount, &$skippedNewCount) {
             foreach ($members as $member) {
-                $hadirCount = Attendance::whereIn('session_id', $sessionIds)
-                    ->where('member_id', $member->id)
-                    ->where('status', 'hadir')
-                    ->count();
+                $criteria = $autoCriteria->get($member->kategori());
+                if (! $criteria) {
+                    continue;
+                }
 
-                $percent = ($hadirCount / $totalSessions) * 100;
+                // Hanya hitung sesi sejak tanggal anggota bergabung (atau yang memang pernah dia hadiri)
+                $memberAttIds = Attendance::whereIn('session_id', $sessions->pluck('id'))
+                    ->where('member_id', $member->id)
+                    ->get(['session_id', 'status'])
+                    ->keyBy('session_id');
+
+                $eligibleTotal = 0;
+                $hadirCount = 0;
+
+                foreach ($sessions as $s) {
+                    $att = $memberAttIds->get($s->id);
+                    if (! $member->hasJoinedOn($s->tanggal->format('Y-m-d')) && ! $att) {
+                        continue;
+                    }
+                    $eligibleTotal++;
+                    if ($att && $att->status === 'hadir') {
+                        $hadirCount++;
+                    }
+                }
+
+                // Anggota baru yang belum melewati sesi satupun sejak bergabung tidak langsung dihukum nilai 1
+                if ($eligibleTotal === 0) {
+                    $skippedNewCount++;
+                    continue;
+                }
+
+                $percent = ($hadirCount / $eligibleTotal) * 100;
                 $score = $this->percentageToScale($percent);
 
                 Assessment::updateOrCreate(
@@ -56,12 +83,18 @@ class SawService
                         'nilai' => $score,
                     ]
                 );
+                $syncedCount++;
             }
         });
 
+        $msg = "Nilai Kedisiplinan berhasil disinkronkan untuk {$syncedCount} anggota.";
+        if ($skippedNewCount > 0) {
+            $msg .= " ({$skippedNewCount} anggota baru dilewati karena belum ada sesi sejak tanggal bergabung.)";
+        }
+
         return [
             'ok' => true,
-            'message' => "Nilai {$criteria->kode} ({$criteria->nama_kriteria}) berhasil disinkronkan untuk {$members->count()} anggota dari {$totalSessions} sesi latihan.",
+            'message' => $msg,
         ];
     }
 
@@ -84,17 +117,23 @@ class SawService
     }
 
     /**
-     * Hitung matriks keputusan (X), normalisasi (R), nilai preferensi (Vi), dan peringkat SAW.
+     * Hitung matriks keputusan (X), normalisasi (R), nilai preferensi (Vi), dan peringkat SAW
+     * khusus untuk satu kategori ('pemain' atau 'kiper').
      */
-    public function compute(Period $period): array
+    public function computeByCategory(Period $period, string $kategori): array
     {
-        $criteria = Criteria::orderBy('kode')->get();
-        $members = Member::where('status', 'aktif')->orderBy('nama')->get();
+        $kategori = $kategori === 'kiper' ? 'kiper' : 'pemain';
+        $criteria = Criteria::kategori($kategori)->orderBy('kode')->get();
+        $members = Member::where('status', 'aktif')->kategori($kategori)->orderBy('nama')->get();
 
         $totalWeight = round($criteria->sum('bobot'), 4);
         $weightValid = abs($totalWeight - 1.0) <= 0.001;
 
-        $assessmentsRaw = Assessment::where('period_id', $period->id)->get();
+        $assessmentsRaw = Assessment::where('period_id', $period->id)
+            ->whereIn('member_id', $members->pluck('id'))
+            ->whereIn('criteria_id', $criteria->pluck('id'))
+            ->get();
+
         $matrixX = [];
         $hasAnyAssessment = $assessmentsRaw->isNotEmpty();
 
@@ -110,7 +149,6 @@ class SawService
             $matrixX[$member->id] = $row;
         }
 
-        // Hitung nilai Max & Min tiap kolom kriteria
         $colStats = [];
         foreach ($criteria as $c) {
             $values = [];
@@ -124,8 +162,7 @@ class SawService
             ];
         }
 
-        // Normalisasi Matriks (R) dan Nilai Preferensi (Vi)
-        $c1 = $criteria->firstWhere('is_auto_attendance', true) ?? $criteria->first();
+        $disciplineCriteria = $criteria->firstWhere('is_auto_attendance', true) ?? $criteria->first();
         $matrixR = [];
         $results = [];
 
@@ -153,21 +190,22 @@ class SawService
             $matrixR[$member->id] = $normRow;
             $results[] = [
                 'member' => $member,
+                'kategori' => $kategori,
                 'scores' => $matrixX[$member->id],
                 'normalized' => $normRow,
                 'weighted' => $weightedParts,
                 'total_nilai' => round($totalVi, 4),
-                'c1_score' => $c1 ? ($matrixX[$member->id][$c1->id] ?? 0.0) : 0.0,
+                'discipline_score' => $disciplineCriteria ? ($matrixX[$member->id][$disciplineCriteria->id] ?? 0.0) : 0.0,
             ];
         }
 
-        // Urutkan peringkat tertinggi ke terendah (tie-breaker: C1 tertinggi, lalu nama)
+        // Urutkan peringkat tertinggi ke terendah (tie-breaker: Kedisiplinan tertinggi, lalu nama)
         usort($results, function ($a, $b) {
             if (abs($b['total_nilai'] - $a['total_nilai']) > 0.00001) {
                 return $b['total_nilai'] <=> $a['total_nilai'];
             }
-            if (abs($b['c1_score'] - $a['c1_score']) > 0.00001) {
-                return $b['c1_score'] <=> $a['c1_score'];
+            if (abs($b['discipline_score'] - $a['discipline_score']) > 0.00001) {
+                return $b['discipline_score'] <=> $a['discipline_score'];
             }
 
             return strcmp($a['member']->nama, $b['member']->nama);
@@ -180,6 +218,7 @@ class SawService
 
         return [
             'period' => $period,
+            'kategori' => $kategori,
             'criteria' => $criteria,
             'members' => $members,
             'total_weight' => $totalWeight,
@@ -193,48 +232,64 @@ class SawService
     }
 
     /**
-     * Hitung dan simpan snapshot peringkat ke tabel saw_results.
+     * Hitung dan simpan snapshot peringkat Pemain DAN Kiper ke tabel saw_results.
      */
     public function calculateAndSave(Period $period): array
     {
-        $computed = $this->compute($period);
+        $pemain = $this->computeByCategory($period, 'pemain');
+        $kiper = $this->computeByCategory($period, 'kiper');
 
-        if (! $computed['weight_valid']) {
+        if (! $pemain['weight_valid']) {
             return [
                 'ok' => false,
-                'message' => 'Total bobot kriteria belum 100%. Perbaiki di menu Kriteria & Bobot sebelum menghitung SAW.',
-                'data' => $computed,
+                'message' => 'Total bobot kriteria PEMAIN belum 100%. Perbaiki di menu Kriteria & Bobot.',
+                'pemain' => $pemain,
+                'kiper' => $kiper,
             ];
         }
 
-        if ($computed['members']->isEmpty()) {
+        if (! $kiper['weight_valid']) {
+            return [
+                'ok' => false,
+                'message' => 'Total bobot kriteria KIPER belum 100%. Perbaiki di menu Kriteria & Bobot.',
+                'pemain' => $pemain,
+                'kiper' => $kiper,
+            ];
+        }
+
+        if ($pemain['members']->isEmpty() && $kiper['members']->isEmpty()) {
             return [
                 'ok' => false,
                 'message' => 'Belum ada anggota aktif untuk dinilai.',
-                'data' => $computed,
+                'pemain' => $pemain,
+                'kiper' => $kiper,
             ];
         }
 
         $now = now();
 
-        DB::transaction(function () use ($period, $computed, $now) {
+        DB::transaction(function () use ($period, $pemain, $kiper, $now) {
             SawResult::where('period_id', $period->id)->delete();
 
-            foreach ($computed['results'] as $row) {
-                SawResult::create([
-                    'period_id' => $period->id,
-                    'member_id' => $row['member']->id,
-                    'total_nilai' => $row['total_nilai'],
-                    'peringkat' => $row['peringkat'],
-                    'calculated_at' => $now,
-                ]);
+            foreach ([$pemain, $kiper] as $group) {
+                foreach ($group['results'] as $row) {
+                    SawResult::create([
+                        'period_id' => $period->id,
+                        'member_id' => $row['member']->id,
+                        'kategori' => $group['kategori'],
+                        'total_nilai' => $row['total_nilai'],
+                        'peringkat' => $row['peringkat'],
+                        'calculated_at' => $now,
+                    ]);
+                }
             }
         });
 
         return [
             'ok' => true,
-            'message' => "Perhitungan SAW untuk periode \"{$period->nama_periode}\" selesai dan peringkat telah disimpan.",
-            'data' => $computed,
+            'message' => "Perhitungan SAW Pemain & Kiper untuk periode \"{$period->nama_periode}\" selesai dan peringkat telah disimpan.",
+            'pemain' => $pemain,
+            'kiper' => $kiper,
         ];
     }
 }

@@ -67,7 +67,7 @@ Sistem memiliki **2 aktor utama**:
 - **UC-06 Scan QR Presensi:** Anggota membuka kamera di web untuk memindai QR Code sesi aktif; sistem mencatat status `Hadir` dan timestamp.
 - **UC-07 Input & Sinkronisasi Nilai:** Nilai kehadiran C1 dihitung otomatis dari rekap absensi QR; Admin menginput nilai kriteria C2–C5 berdasarkan rubrik.
 - **UC-08 Perhitungan & Perangkingan SAW:** Sistem menghitung matriks normalisasi, nilai preferensi $V_i$, dan mengurutkan peringkat anggota.
-- **UC-09 Transparansi & Cetak Laporan:** Anggota melihat hasil peringkat periode aktif; Admin mencetak laporan PDF resmi.
+- **UC-09 Transparansi & Cetak Laporan:** Anggota melihat skor akhir, predikat, dan rincian nilai pribadinya (tanpa klasemen publik agar menjaga kekompakan tim); Admin melihat peringkat lengkap & mencetak laporan PDF resmi.
 
 ### 3.2 Alur Kerja Utama (*End-to-End Flowchart*)
 
@@ -95,17 +95,29 @@ flowchart TD
 
 ## 4. Spesifikasi Metode *Simple Additive Weighting* (SAW)
 
-### 4.1 Kriteria Penilaian
-Berdasarkan proposal Bab I, ditetapkan 5 kriteria awal (bobot menggunakan nilai sementara dan **dapat diubah sewaktu-waktu lewat menu Admin** setelah wawancara pengurus UKM):
+### 4.1 Kriteria Penilaian (Pasca-Sempro: Pemain & Kiper)
+Berdasarkan revisi proposal pasca-sempro (**Tabel 3.1 Pemain** & **Tabel 3.2 Kiper**, semua bertipe **Benefit**, skala 1–5 sesuai **Tabel 3.3**). Bobot tetap dapat diubah lewat menu Admin dengan validasi total = 100% per kategori:
 
-| Kode | Nama Kriteria | Tipe | Bobot Awal ($w_j$) | Sumber Nilai |
+**Kategori Pemain (`Anchor` / `Flank` / `Pivot`):**
+| Kode | Nama Kriteria | Tipe | Bobot ($w_j$) | Sumber Nilai |
 | :---: | :--- | :---: | :---: | :--- |
-| **C1** | Kehadiran Latihan | Benefit | 0.30 (30%) | Otomatis dari persentase hadir sesi QR Latihan |
-| **C2** | Partisipasi Kegiatan UKM | Benefit | 0.20 (20%) | Skala 1–5 (atau otomatis dari sesi QR Kegiatan) |
-| **C3** | Kontribusi Kepanitiaan | Benefit | 0.20 (20%) | Input Admin berdasarkan rubrik skala 1–5 |
-| **C4** | Kedisiplinan Anggota | Benefit | 0.15 (15%) | Input Admin berdasarkan rubrik skala 1–5 |
-| **C5** | Kontribusi Prestasi Tim | Benefit | 0.15 (15%) | Input Admin berdasarkan rubrik skala 1–5 |
-| | **Total Bobot** | | **1.00 (100%)** | *Sistem wajib memvalidasi total = 100%* |
+| **P1** | Stamina | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **P2** | Kecepatan | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **P3** | Kekuatan | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **P4** | Kerja Sama Tim | Benefit | 0.15 (15%) | Penilaian Pelatih (Skala 1–5) |
+| **P5** | Kedisiplinan | Benefit | 0.25 (25%) | Otomatis dari % kehadiran QR Absensi |
+
+**Kategori Kiper (`Kiper`):**
+| Kode | Nama Kriteria | Tipe | Bobot ($w_j$) | Sumber Nilai |
+| :---: | :--- | :---: | :---: | :--- |
+| **K1** | Kejelian | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **K2** | Refleks | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **K3** | Keterampilan | Benefit | 0.20 (20%) | Penilaian Pelatih (Skala 1–5) |
+| **K4** | Kedisiplinan | Benefit | 0.25 (25%) | Otomatis dari % kehadiran QR Absensi |
+| **K5** | Konsentrasi | Benefit | 0.15 (15%) | Penilaian Pelatih (Skala 1–5) |
+
+**Skala Penilaian (Tabel 3.3):** `5` = Sangat Baik | `4` = Baik | `3` = Cukup | `2` = Kurang | `1` = Sangat Kurang.
+*(Untuk Kedisiplinan P5 & K4: `81–100%` = 5, `61–80%` = 4, `41–60%` = 3, `21–40%` = 2, `0–20%` = 1).*
 
 ### 4.2 Contoh Rubrik Skala Penilaian (1–5)
 Agar penilaian C2–C5 tetap objektif dan terstandar:

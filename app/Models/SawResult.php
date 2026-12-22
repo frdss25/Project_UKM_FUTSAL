@@ -9,6 +9,7 @@ class SawResult extends Model
     protected $fillable = [
         'period_id',
         'member_id',
+        'kategori',
         'total_nilai',
         'peringkat',
         'calculated_at',

@@ -36,8 +36,8 @@
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] dark:text-[#8c968f] mb-1">Jenis Sesi</label>
                         <select name="jenis" required class="field-input w-full rounded-md px-3 py-2 text-sm">
-                            <option value="latihan" @selected(old('jenis') === 'latihan')>Latihan Rutin (C1)</option>
-                            <option value="kegiatan" @selected(old('jenis') === 'kegiatan')>Kegiatan UKM (C2)</option>
+                            <option value="latihan" @selected(old('jenis') === 'latihan')>Latihan Rutin (Kedisiplinan)</option>
+                            <option value="kegiatan" @selected(old('jenis') === 'kegiatan')>Kegiatan UKM (Kedisiplinan)</option>
                         </select>
                     </div>
                     <div>
@@ -88,7 +88,7 @@
                                 <td class="px-5 py-3">
                                     <div class="font-semibold">{{ $s->judul_sesi }}</div>
                                     <div class="text-[11px] uppercase font-bold tracking-wider text-[#636661] dark:text-[#8c968f]">
-                                        {{ $s->jenis === 'latihan' ? 'Latihan (C1)' : 'Kegiatan (C2)' }}
+                                        {{ $s->jenis === 'latihan' ? 'Latihan Rutin' : 'Kegiatan UKM' }}
                                     </div>
                                 </td>
                                 <td class="px-5 py-3 text-xs text-[#636661] dark:text-[#8c968f] whitespace-nowrap tabular">
@@ -96,7 +96,7 @@
                                     <div>{{ substr($s->waktu_mulai, 0, 5) }} – {{ substr($s->waktu_selesai, 0, 5) }}</div>
                                 </td>
                                 <td class="px-5 py-3 font-display text-xl font-bold tabular whitespace-nowrap">
-                                    {{ $s->hadir_count }}<span class="text-sm text-[#7c807a] font-sans font-medium">/{{ $totalActiveMembers }}</span>
+                                    {{ $s->hadir_count }}<span class="text-sm text-[#7c807a] font-sans font-medium">/{{ $s->eligible_count }}</span>
                                 </td>
                                 <td class="px-5 py-3">
                                     @if ($s->status === 'buka')

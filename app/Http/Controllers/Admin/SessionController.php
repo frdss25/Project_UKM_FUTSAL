@@ -17,7 +17,8 @@ class SessionController extends Controller
     {
         $activePeriod = Period::where('is_active', true)->first();
         $periods = Period::orderByDesc('is_active')->orderByDesc('tanggal_mulai')->get();
-        $totalActiveMembers = Member::where('status', 'aktif')->count();
+        $activeMembers = Member::where('status', 'aktif')->get(['id', 'tanggal_gabung']);
+        $totalActiveMembers = $activeMembers->count();
 
         $sessions = TrainingSession::with('period')
             ->withCount([
@@ -27,6 +28,14 @@ class SessionController extends Controller
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at')
             ->paginate(12);
+
+        // Hitung peserta yang sudah bergabung pada tanggal tiap sesi
+        $sessions->getCollection()->transform(function ($session) use ($activeMembers) {
+            $sessionDate = $session->tanggal->format('Y-m-d');
+            $eligibleCount = $activeMembers->filter(fn ($m) => $m->hasJoinedOn($sessionDate))->count();
+            $session->eligible_count = max($eligibleCount, $session->hadir_count);
+            return $session;
+        });
 
         return view('admin.sessions.index', compact('sessions', 'activePeriod', 'periods', 'totalActiveMembers'));
     }
@@ -62,8 +71,13 @@ class SessionController extends Controller
 
         $hadirCount = $attendances->where('status', 'hadir')->count();
         $izinCount = $attendances->where('status', 'izin')->count();
+        $sessionDate = $session->tanggal->format('Y-m-d');
+        $eligibleCount = max(
+            $members->filter(fn ($m) => $m->hasJoinedOn($sessionDate))->count(),
+            $hadirCount
+        );
 
-        return view('admin.sessions.show', compact('session', 'members', 'attendances', 'hadirCount', 'izinCount'));
+        return view('admin.sessions.show', compact('session', 'members', 'attendances', 'hadirCount', 'izinCount', 'eligibleCount'));
     }
 
     public function refreshQr(TrainingSession $session)

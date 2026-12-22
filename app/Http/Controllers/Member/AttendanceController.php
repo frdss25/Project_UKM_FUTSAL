@@ -119,10 +119,30 @@ class AttendanceController extends Controller
                 ->keyBy('session_id')
             : collect();
 
-        $totalSessions = $sessions->count();
-        $hadirCount = $myAttendances->where('status', 'hadir')->count();
-        $izinCount = $myAttendances->where('status', 'izin')->count();
-        $alfaCount = max(0, $totalSessions - $hadirCount - $izinCount);
+        $totalSessions = 0;
+        $hadirCount = 0;
+        $izinCount = 0;
+        $alfaCount = 0;
+
+        foreach ($sessions as $s) {
+            $att = $myAttendances->get($s->id);
+            $joinedOnSession = $member ? $member->hasJoinedOn($s->tanggal->format('Y-m-d')) : true;
+            $s->is_before_join = ! $joinedOnSession && ! $att;
+
+            if ($s->is_before_join) {
+                continue;
+            }
+
+            $totalSessions++;
+            if ($att && $att->status === 'hadir') {
+                $hadirCount++;
+            } elseif ($att && $att->status === 'izin') {
+                $izinCount++;
+            } else {
+                $alfaCount++;
+            }
+        }
+
         $attendanceRate = $totalSessions > 0 ? round(($hadirCount / $totalSessions) * 100, 1) : 0;
 
         return view('member.attendances', compact(

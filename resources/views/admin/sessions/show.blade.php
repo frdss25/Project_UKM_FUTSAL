@@ -2,7 +2,7 @@
 
 @section('title', $session->judul_sesi)
 @section('page-title', $session->judul_sesi)
-@section('page-subtitle', ($session->jenis === 'latihan' ? 'Latihan Rutin (C1)' : 'Kegiatan UKM (C2)') . ' · ' . $session->tanggal->format('d/m/Y') . ' · ' . substr($session->waktu_mulai, 0, 5) . '–' . substr($session->waktu_selesai, 0, 5))
+@section('page-subtitle', ($session->jenis === 'latihan' ? 'Latihan Rutin' : 'Kegiatan UKM') . ' · ' . $session->tanggal->format('d/m/Y') . ' · ' . substr($session->waktu_mulai, 0, 5) . '–' . substr($session->waktu_selesai, 0, 5))
 
 @section('content')
     {{-- Action Bar --}}
@@ -107,9 +107,9 @@
                         </div>
                     </div>
                     <div class="p-4">
-                        <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Total Aktif</span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Peserta Sesi</span>
                         <div class="font-display text-4xl font-extrabold tabular leading-none mt-1">
-                            {{ $members->count() }}
+                            {{ $eligibleCount }}
                         </div>
                     </div>
                 </div>

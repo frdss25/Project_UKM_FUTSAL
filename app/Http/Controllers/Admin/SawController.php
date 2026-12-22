@@ -13,17 +13,25 @@ class SawController extends Controller
 {
     public function index(Request $request, SawService $saw)
     {
+        $kategori = $request->query('kategori') === 'kiper' ? 'kiper' : 'pemain';
+
         $periods = Period::orderByDesc('is_active')->orderByDesc('tanggal_mulai')->get();
         $selectedPeriod = $request->filled('period_id')
             ? $periods->firstWhere('id', (int) $request->period_id)
             : $periods->firstWhere('is_active', true) ?? $periods->first();
 
-        $computed = $selectedPeriod ? $saw->compute($selectedPeriod) : null;
+        $computed = $selectedPeriod ? $saw->computeByCategory($selectedPeriod, $kategori) : null;
         $lastSaved = $selectedPeriod
             ? SawResult::where('period_id', $selectedPeriod->id)->max('calculated_at')
             : null;
 
-        return view('admin.saw.index', compact('periods', 'selectedPeriod', 'computed', 'lastSaved'));
+        return view('admin.saw.index', compact(
+            'kategori',
+            'periods',
+            'selectedPeriod',
+            'computed',
+            'lastSaved'
+        ));
     }
 
     public function calculate(Request $request, SawService $saw)
@@ -32,11 +40,12 @@ class SawController extends Controller
             'period_id' => ['required', 'exists:periods,id'],
         ]);
 
+        $kategori = $request->input('kategori') === 'kiper' ? 'kiper' : 'pemain';
         $period = Period::findOrFail($request->period_id);
         $res = $saw->calculateAndSave($period);
 
         return redirect()
-            ->route('admin.saw.index', ['period_id' => $period->id])
+            ->route('admin.saw.index', ['period_id' => $period->id, 'kategori' => $kategori])
             ->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 
@@ -47,14 +56,16 @@ class SawController extends Controller
         ]);
 
         $period = Period::findOrFail($request->period_id);
-        $computed = $saw->compute($period);
+        $pemain = $saw->computeByCategory($period, 'pemain');
+        $kiper = $saw->computeByCategory($period, 'kiper');
 
         $slug = preg_replace('/[^A-Za-z0-9\-_]+/', '-', strtolower($period->nama_periode));
         $filename = "laporan-penilaian-ukm-futsal-{$slug}.pdf";
 
         $pdf = Pdf::loadView('admin.saw.pdf', [
             'period' => $period,
-            'computed' => $computed,
+            'pemain' => $pemain,
+            'kiper' => $kiper,
             'printedAt' => now()->format('d/m/Y H:i'),
         ])->setPaper('a4', 'portrait');
 

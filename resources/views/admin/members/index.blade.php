@@ -5,6 +5,33 @@
 @section('page-subtitle', 'Data anggota sekaligus akun login untuk melakukan absensi QR.')
 
 @section('content')
+    {{-- Import Excel / CSV Panel --}}
+    <section class="panel rounded-md p-5 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-display text-lg font-extrabold uppercase tracking-wide">Import Data Excel / CSV</h2>
+                <p class="text-xs text-[#636661] dark:text-[#8c968f] mt-0.5">
+                    Unggah file <strong>.xlsx</strong> atau <strong>.csv</strong> (kolom wajib: <code>nim</code>, <code>nama</code>; opsional: <code>angkatan</code>, <code>posisi</code>, <code>no_hp</code>, <code>tanggal_gabung</code>).
+                    Password login awal otomatis sama dengan <strong>NIM masing-masing</strong>.
+                </p>
+            </div>
+            <a href="{{ route('admin.members.template') }}"
+               class="px-3.5 py-2 rounded-md border divider text-xs font-semibold hover:border-[#15803d] transition whitespace-nowrap w-fit">
+                Unduh Template Excel (.xlsx)
+            </a>
+        </div>
+
+        <form action="{{ route('admin.members.import') }}" method="POST" enctype="multipart/form-data"
+              class="mt-4 pt-4 border-t divider flex flex-col sm:flex-row sm:items-center gap-3">
+            @csrf
+            <input type="file" name="file" accept=".xlsx,.csv,.txt" required
+                class="field-input flex-1 rounded-md px-3 py-2 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-sm file:border-0 file:bg-[#111312] file:text-white file:text-xs file:font-semibold file:cursor-pointer">
+            <button type="submit" class="btn-pitch px-5 py-2.5 rounded-md text-xs font-semibold uppercase tracking-wider cursor-pointer shrink-0">
+                Import Anggota
+            </button>
+        </form>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Add Member --}}
         <section class="panel rounded-md p-5 h-fit">
@@ -37,13 +64,18 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] dark:text-[#8c968f] mb-1">Tanggal Gabung</label>
+                    <input type="date" name="tanggal_gabung" value="{{ old('tanggal_gabung', now()->format('Y-m-d')) }}"
+                        class="field-input w-full rounded-md px-3 py-2 text-sm tabular">
+                </div>
+                <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] dark:text-[#8c968f] mb-1">No. HP (Opsional)</label>
                     <input type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="08..."
                         class="field-input w-full rounded-md px-3 py-2 text-sm tabular">
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] dark:text-[#8c968f] mb-1">Password Awal (Opsional)</label>
-                    <input type="password" name="password" placeholder="Default: anggota123"
+                    <input type="password" name="password" placeholder="Kosongkan = sesuai NIM"
                         class="field-input w-full rounded-md px-3 py-2 text-sm">
                 </div>
                 <button type="submit" class="btn-pitch w-full rounded-md font-semibold py-2.5 text-sm transition cursor-pointer">
@@ -80,7 +112,7 @@
                                 <td class="px-5 py-3 font-mono text-xs text-[#636661] dark:text-[#8c968f] tabular">{{ $member->nim }}</td>
                                 <td class="px-5 py-3">
                                     <div class="font-semibold">{{ $member->nama }}</div>
-                                    <div class="text-[11px] text-[#7c807a] tabular">Angkatan {{ $member->angkatan }}</div>
+                                    <div class="text-[11px] text-[#7c807a] tabular">Angkatan {{ $member->angkatan }} · Gabung {{ $member->tanggal_gabung ? $member->tanggal_gabung->format('d/m/Y') : '-' }}</div>
                                 </td>
                                 <td class="px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#4b4f4a] dark:text-[#aeb6b0]">
                                     {{ $member->posisi }}
@@ -168,6 +200,10 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] mb-1">Tanggal Gabung</label>
+                    <input id="edit_tanggal_gabung" type="date" name="tanggal_gabung" class="field-input w-full rounded-md px-3 py-2 text-sm tabular">
+                </div>
+                <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-[#636661] mb-1">Reset Password (Opsional)</label>
                     <input type="password" name="password" placeholder="Kosongkan jika tetap" class="field-input w-full rounded-md px-3 py-2 text-sm">
                 </div>
@@ -188,6 +224,7 @@
             document.getElementById('edit_posisi').value = member.posisi;
             document.getElementById('edit_no_hp').value = member.no_hp ?? '';
             document.getElementById('edit_status').value = member.status;
+            document.getElementById('edit_tanggal_gabung').value = member.tanggal_gabung ? String(member.tanggal_gabung).slice(0, 10) : '';
             document.getElementById('editModal').classList.remove('hidden');
         }
     </script>

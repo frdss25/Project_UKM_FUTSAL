@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\MemberSpreadsheetReader;
+use App\Services\MemberTemplateGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class MemberController extends Controller
 {
@@ -38,16 +41,21 @@ class MemberController extends Controller
             'angkatan' => ['required', 'string', 'max:10'],
             'posisi' => ['required', Rule::in(['Kiper', 'Anchor', 'Flank', 'Pivot'])],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            'tanggal_gabung' => ['nullable', 'date'],
             'password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        DB::transaction(function () use ($data) {
+        $usingDefault = empty($data['password']);
+        $plainPassword = $usingDefault ? $data['nim'] : $data['password'];
+
+        DB::transaction(function () use ($data, $plainPassword, $usingDefault) {
             $user = User::create([
                 'name' => $data['nama'],
                 'username' => $data['nim'],
                 'email' => $data['nim'] . '@student.uinsaizu.ac.id',
-                'password' => Hash::make($data['password'] ?: 'anggota123'),
+                'password' => Hash::make($plainPassword),
                 'role' => 'anggota',
+                'must_change_password' => $usingDefault,
             ]);
 
             Member::create([
@@ -58,10 +66,15 @@ class MemberController extends Controller
                 'posisi' => $data['posisi'],
                 'no_hp' => $data['no_hp'] ?? null,
                 'status' => 'aktif',
+                'tanggal_gabung' => $data['tanggal_gabung'] ?? now()->format('Y-m-d'),
             ]);
         });
 
-        return back()->with('success', 'Anggota dan akun login berhasil ditambahkan (password default: anggota123).');
+        $msg = $usingDefault
+            ? 'Anggota berhasil ditambahkan. Password awal otomatis sama dengan NIM (diminta ganti saat login).'
+            : 'Anggota dan akun login berhasil ditambahkan.';
+
+        return back()->with('success', $msg);
     }
 
     public function update(Request $request, Member $member)
@@ -79,6 +92,7 @@ class MemberController extends Controller
             'posisi' => ['required', Rule::in(['Kiper', 'Anchor', 'Flank', 'Pivot'])],
             'no_hp' => ['nullable', 'string', 'max:20'],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+            'tanggal_gabung' => ['nullable', 'date'],
             'password' => ['nullable', 'string', 'min:6'],
         ]);
 
@@ -90,6 +104,7 @@ class MemberController extends Controller
                 'posisi' => $data['posisi'],
                 'no_hp' => $data['no_hp'] ?? null,
                 'status' => $data['status'],
+                'tanggal_gabung' => $data['tanggal_gabung'] ?? $member->tanggal_gabung,
             ]);
 
             if ($member->user) {
@@ -99,6 +114,7 @@ class MemberController extends Controller
                 ];
                 if (! empty($data['password'])) {
                     $userUpdates['password'] = Hash::make($data['password']);
+                    $userUpdates['must_change_password'] = true;
                 }
                 $member->user->update($userUpdates);
             }
@@ -118,5 +134,106 @@ class MemberController extends Controller
         });
 
         return back()->with('success', 'Data anggota berhasil dihapus.');
+    }
+
+    public function downloadTemplate(MemberTemplateGenerator $generator)
+    {
+        $xlsx = $generator->generate(now()->format('Y-m-d'));
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="template-import-anggota-ukm-futsal.xlsx"',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function import(Request $request, MemberSpreadsheetReader $reader)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048'],
+        ], [
+            'file.required' => 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+            'file.mimes' => 'Format file harus .xlsx atau .csv.',
+        ]);
+
+        $file = $request->file('file');
+        try {
+            $rows = $reader->read($file->getRealPath(), $file->getClientOriginalExtension());
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if (empty($rows)) {
+            return back()->with('error', 'File tidak berisi data anggota (hanya header atau kosong).');
+        }
+
+        $imported = 0;
+        $skippedDuplicate = 0;
+        $skippedInvalid = 0;
+        $today = now()->format('Y-m-d');
+
+        DB::transaction(function () use ($rows, $today, &$imported, &$skippedDuplicate, &$skippedInvalid) {
+            foreach ($rows as $row) {
+                $nim = trim($row['nim']);
+                $nama = trim($row['nama']);
+
+                if ($nim === '' || $nama === '') {
+                    $skippedInvalid++;
+                    continue;
+                }
+
+                // Hindari notasi ilmiah jika ada titik desimal dari Excel
+                $nim = preg_replace('/\.0+$/', '', $nim);
+
+                if (Member::where('nim', $nim)->exists() || User::where('username', $nim)->exists()) {
+                    $skippedDuplicate++;
+                    continue;
+                }
+
+                $angkatan = trim($row['angkatan']) !== '' ? preg_replace('/\.0+$/', '', trim($row['angkatan'])) : substr($today, 0, 4);
+                $posisiRaw = ucfirst(strtolower(trim($row['posisi'])));
+                $posisi = in_array($posisiRaw, ['Kiper', 'Anchor', 'Flank', 'Pivot'], true) ? $posisiRaw : 'Flank';
+
+                $tanggalGabung = $today;
+                if ($row['tanggal_gabung'] !== '') {
+                    $ts = strtotime(str_replace('/', '-', $row['tanggal_gabung']));
+                    if ($ts !== false) {
+                        $tanggalGabung = date('Y-m-d', $ts);
+                    }
+                }
+
+                $user = User::create([
+                    'name' => $nama,
+                    'username' => $nim,
+                    'email' => $nim . '@student.uinsaizu.ac.id',
+                    'password' => Hash::make($nim), // Password default = NIM
+                    'role' => 'anggota',
+                    'must_change_password' => true,
+                ]);
+
+                Member::create([
+                    'user_id' => $user->id,
+                    'nim' => $nim,
+                    'nama' => $nama,
+                    'angkatan' => $angkatan,
+                    'posisi' => $posisi,
+                    'no_hp' => $row['no_hp'] !== '' ? $row['no_hp'] : null,
+                    'status' => 'aktif',
+                    'tanggal_gabung' => $tanggalGabung,
+                ]);
+
+                $imported++;
+            }
+        });
+
+        $parts = ["{$imported} anggota berhasil diimport (password awal = NIM masing-masing)."];
+        if ($skippedDuplicate > 0) {
+            $parts[] = "{$skippedDuplicate} dilewati karena NIM sudah terdaftar.";
+        }
+        if ($skippedInvalid > 0) {
+            $parts[] = "{$skippedInvalid} baris tidak lengkap dilewati.";
+        }
+
+        return back()->with($imported > 0 ? 'success' : 'error', implode(' ', $parts));
     }
 }

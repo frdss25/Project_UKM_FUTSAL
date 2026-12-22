@@ -10,6 +10,7 @@ class Criteria extends Model
 
     protected $fillable = [
         'kode',
+        'kategori',
         'nama_kriteria',
         'bobot',
         'jenis',
@@ -32,5 +33,10 @@ class Criteria extends Model
     public function assessments()
     {
         return $this->hasMany(Assessment::class);
+    }
+
+    public function scopeKategori($query, string $kategori)
+    {
+        return $query->where('kategori', $kategori);
     }
 }

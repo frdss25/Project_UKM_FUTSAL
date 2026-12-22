@@ -192,6 +192,9 @@
         <div class="p-4 border-t divider">
             <div class="text-xs font-bold truncate">{{ auth()->user()->name }}</div>
             <div class="text-[11px] text-[#636661] dark:text-[#8c968f] font-mono mb-3">{{ auth()->user()->username }}</div>
+            <a href="{{ route('password.edit') }}" class="block w-full text-center py-2 px-3 mb-2 rounded-md border divider text-xs font-semibold text-[#4b4f4a] dark:text-[#c7cec9] hover:border-[#15803d] transition">
+                Ubah Password
+            </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="w-full py-2 px-3 rounded-md border divider text-xs font-semibold text-[#4b4f4a] dark:text-[#c7cec9] hover:border-red-600 hover:text-red-700 dark:hover:text-red-400 transition cursor-pointer">
@@ -236,6 +239,13 @@
             <div class="max-w-6xl mx-auto">
                 @hasSection('page-subtitle')
                     <p class="text-sm text-[#636661] dark:text-[#8c968f] mb-5">@yield('page-subtitle')</p>
+                @endif
+
+                @if (auth()->check() && auth()->user()->must_change_password && ! request()->routeIs('password.*'))
+                    <div class="mb-5 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-amber-900 dark:text-amber-200">
+                        <span><strong>Keamanan Akun:</strong> Anda masih memakai password default. Segera ganti password Anda.</span>
+                        <a href="{{ route('password.edit') }}" class="px-3 py-1.5 rounded-sm bg-[#111312] text-white text-xs font-bold uppercase tracking-wider w-fit">Ubah Password</a>
+                    </div>
                 @endif
 
                 @if (session('success'))

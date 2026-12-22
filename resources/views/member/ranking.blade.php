@@ -1,110 +1,93 @@
 @extends('layouts.member')
 
-@section('title', 'Nilai & Klasemen')
+@section('title', 'Nilai Saya')
 
 @section('content')
-    <div class="mb-5">
-        <h1 class="font-display text-3xl font-extrabold uppercase tracking-tight leading-none">Nilai & Klasemen</h1>
-        <p class="text-xs text-[#636661] dark:text-[#8c968f] mt-1">
-            {{ $activePeriod?->nama_periode ?? 'Belum ada periode aktif' }}
-        </p>
+    @php
+        $scaleLabels = [1 => 'Sangat Kurang', 2 => 'Kurang', 3 => 'Cukup', 4 => 'Baik', 5 => 'Sangat Baik'];
+        $predikat = function (float $vi): array {
+            $s = $vi * 100;
+            if ($s >= 85) return ['label' => 'Sangat Baik', 'class' => 'text-[#15803d] dark:text-[#4ade80]'];
+            if ($s >= 70) return ['label' => 'Baik', 'class' => 'text-[#15803d] dark:text-[#4ade80]'];
+            if ($s >= 55) return ['label' => 'Cukup', 'class' => 'text-amber-700 dark:text-amber-300'];
+            return ['label' => 'Perlu Pembinaan', 'class' => 'text-red-700 dark:text-red-300'];
+        };
+    @endphp
+
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <div>
+            <h1 class="font-display text-3xl font-extrabold uppercase tracking-tight leading-none">Nilai Saya</h1>
+            <p class="text-xs text-[#636661] dark:text-[#8c968f] mt-1">
+                {{ $activePeriod?->nama_periode ?? 'Belum ada periode aktif' }}
+            </p>
+        </div>
+        <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#111312] dark:bg-[#f1f3f1] text-white dark:text-[#111312] rounded-sm">
+            {{ ucfirst($kategori) }}
+        </span>
     </div>
 
-    {{-- Personal Summary Strip --}}
+    {{-- Personal Summary Strip (No Rank / No Other Members Shown) --}}
     <section class="panel rounded-md overflow-hidden mb-5">
         <div class="grid grid-cols-2 divide-x divider">
             <div class="p-4 sm:p-5">
-                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Peringkat Saya</p>
-                <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular text-[#15803d] dark:text-[#4ade80] mt-1.5">
-                    {{ $myResult ? '#' . $myResult->peringkat : '—' }}
+                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Skor Akhir</p>
+                <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular mt-1.5">
+                    {{ $myResult ? number_format($myResult->total_nilai * 100, 1) : '—' }}<span class="text-lg text-[#7c807a] font-sans font-medium">{{ $myResult ? '/100' : '' }}</span>
                 </p>
             </div>
             <div class="p-4 sm:p-5">
-                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Skor Akhir (Vi)</p>
-                <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular mt-1.5">
-                    {{ $myResult ? number_format($myResult->total_nilai, 4) : '—' }}
-                </p>
+                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Predikat</p>
+                @if ($myResult)
+                    @php $p = $predikat($myResult->total_nilai); @endphp
+                    <p class="font-display text-3xl sm:text-4xl font-extrabold uppercase leading-none mt-2 {{ $p['class'] }}">
+                        {{ $p['label'] }}
+                    </p>
+                @else
+                    <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none mt-1.5">—</p>
+                    <p class="text-[11px] text-[#7c807a] mt-1">Belum dipublikasikan</p>
+                @endif
             </div>
         </div>
     </section>
 
-    {{-- Rincian Nilai Per Kriteria --}}
+    {{-- Rincian Nilai Per Aspek --}}
     <section class="panel rounded-md overflow-hidden mb-5">
         <div class="px-5 py-3 border-b divider bg-[#fafaf8] dark:bg-[#19201c]">
-            <h2 class="font-display text-base font-extrabold uppercase tracking-wide">Rincian Nilai Kriteria Saya</h2>
+            <h2 class="font-display text-base font-extrabold uppercase tracking-wide">
+                Rincian Penilaian {{ ucfirst($kategori) }}
+            </h2>
         </div>
         <div class="divide-y divider text-sm">
             @foreach ($criteria as $c)
                 @php
                     $val = $myScores->get($c->id);
-                    $rubrik = $val !== null
-                        ? $c->subCriteria->firstWhere('nilai', (int) round((float) $val))
-                        : null;
+                    $intVal = $val !== null ? (int) round((float) $val) : null;
+                    $rubrik = $intVal !== null ? $c->subCriteria->firstWhere('nilai', $intVal) : null;
                 @endphp
                 <div class="px-5 py-3.5 flex items-center justify-between gap-4">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="font-display text-base font-extrabold text-[#15803d] dark:text-[#4ade80]">{{ $c->kode }}</span>
                             <span class="font-semibold">{{ $c->nama_kriteria }}</span>
-                            <span class="text-[10px] font-bold text-[#7c807a] tabular">({{ number_format($c->bobot * 100, 0) }}%)</span>
+                            <span class="text-[11px] text-[#7c807a] tabular">({{ number_format($c->bobot * 100, 0) }}%)</span>
                         </div>
                         <div class="text-xs text-[#636661] dark:text-[#8c968f] mt-0.5 truncate">
-                            {{ $rubrik?->label ?? ($val !== null ? 'Skor tercatat' : 'Belum dinilai pengurus') }}
+                            {{ $rubrik?->label ?? ($val !== null ? 'Skor tercatat' : 'Belum dinilai pelatih') }}
                         </div>
                     </div>
-                    <div class="font-display text-3xl font-extrabold tabular shrink-0">
-                        {{ $val !== null ? rtrim(rtrim(number_format((float) $val, 2), '0'), '.') : '—' }}
+                    <div class="text-right shrink-0">
+                        <div class="font-display text-2xl font-extrabold tabular leading-none">
+                            {{ $intVal !== null ? $intVal : '—' }}<span class="text-xs text-[#7c807a] font-sans font-normal">{{ $intVal !== null ? '/5' : '' }}</span>
+                        </div>
+                        @if ($intVal !== null && isset($scaleLabels[$intVal]))
+                            <div class="text-[10px] font-semibold text-[#15803d] dark:text-[#4ade80] mt-0.5">{{ $scaleLabels[$intVal] }}</div>
+                        @endif
                     </div>
                 </div>
             @endforeach
         </div>
     </section>
 
-    {{-- Papan Peringkat Klub --}}
-    <section class="panel rounded-md overflow-hidden">
-        <div class="px-5 py-3 border-b divider bg-[#fafaf8] dark:bg-[#19201c]">
-            <h2 class="font-display text-base font-extrabold uppercase tracking-wide">Klasemen Anggota</h2>
-        </div>
-
-        @if ($standings->isEmpty())
-            <div class="px-5 py-10 text-center text-xs text-[#7c807a]">
-                Hasil klasemen belum dipublikasikan oleh pengurus untuk periode ini.
-            </div>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="border-b divider text-[11px] uppercase tracking-wider text-[#636661] dark:text-[#8c968f]">
-                        <tr>
-                            <th class="px-5 py-2.5 font-bold w-14">Pos</th>
-                            <th class="px-5 py-2.5 font-bold">Anggota</th>
-                            <th class="px-5 py-2.5 font-bold">Posisi</th>
-                            <th class="px-5 py-2.5 font-bold text-right">Skor</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divider">
-                        @foreach ($standings as $row)
-                            @php $isMe = $member && $row->member_id === $member->id; @endphp
-                            <tr class="{{ $isMe ? 'bg-[#f0f7f2] dark:bg-[#14261b]' : '' }}">
-                                <td class="px-5 py-3 font-display text-xl font-extrabold tabular {{ $row->peringkat === 1 ? 'text-[#15803d] dark:text-[#4ade80]' : '' }}">
-                                    {{ str_pad($row->peringkat, 2, '0', STR_PAD_LEFT) }}
-                                </td>
-                                <td class="px-5 py-3">
-                                    <span class="font-semibold">{{ $row->member?->nama ?? '-' }}</span>
-                                    @if ($isMe)
-                                        <span class="ml-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 bg-[#15803d] text-white rounded-sm">Saya</span>
-                                    @endif
-                                </td>
-                                <td class="px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#636661] dark:text-[#8c968f]">
-                                    {{ $row->member?->posisi ?? '-' }}
-                                </td>
-                                <td class="px-5 py-3 text-right font-display text-xl font-bold tabular">
-                                    {{ number_format($row->total_nilai, 4) }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </section>
+    <div class="border-l-2 border-[#15803d] pl-3.5 text-xs text-[#636661] dark:text-[#8c968f] leading-relaxed">
+        Hasil penilaian bersifat pribadi dan hanya menampilkan evaluasi milik Anda. Peringkat keseluruhan hanya dapat dilihat oleh pengurus dan pelatih untuk keperluan evaluasi serta seleksi tim.
+    </div>
 @endsection

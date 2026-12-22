@@ -110,6 +110,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
                     </svg>
                 </button>
+                <a href="{{ route('password.edit') }}" class="hidden md:inline-flex items-center h-8 px-3 rounded-md border divider text-xs font-semibold text-[#4b4f4a] dark:text-[#c7cec9] hover:border-[#15803d] transition">
+                    Password
+                </a>
                 <form action="{{ route('logout') }}" method="POST" class="hidden md:block">
                     @csrf
                     <button type="submit" class="h-8 px-3 rounded-md border divider text-xs font-semibold text-[#4b4f4a] dark:text-[#c7cec9] hover:border-red-600 hover:text-red-700 dark:hover:text-red-400 transition cursor-pointer">
@@ -122,6 +125,18 @@
 
     {{-- Main Container --}}
     <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        @if (auth()->check() && auth()->user()->must_change_password && ! request()->routeIs('password.*'))
+            <div class="mb-4 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                <span>
+                    <strong>Keamanan Akun:</strong> Anda masih memakai password default (NIM). Segera perbarui password Anda.
+                </span>
+                <a href="{{ route('password.edit') }}"
+                   class="inline-block px-3 py-1.5 rounded-sm bg-[#111312] text-white text-xs font-bold uppercase tracking-wider whitespace-nowrap w-fit">
+                    Ubah Password
+                </a>
+            </div>
+        @endif
+
         @if (session('success'))
             <div class="mb-4 border-l-4 border-[#15803d] bg-[#f0f7f2] dark:bg-[#14261b] px-4 py-3 text-sm font-medium text-[#14532d] dark:text-[#86efac]">
                 {{ session('success') }}

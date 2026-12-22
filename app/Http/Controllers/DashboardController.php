@@ -15,28 +15,45 @@ class DashboardController extends Controller
     {
         $activePeriod = Period::where('is_active', true)->first();
         $totalMembers = Member::where('status', 'aktif')->count();
+        $pemainCount = Member::where('status', 'aktif')->kategori('pemain')->count();
+        $kiperCount = Member::where('status', 'aktif')->kategori('kiper')->count();
         $totalCriteria = Criteria::count();
         $totalSessions = $activePeriod
             ? TrainingSession::where('period_id', $activePeriod->id)->count()
             : 0;
 
-        $topResults = $activePeriod
+        $topPemain = $activePeriod
             ? SawResult::with('member')
                 ->where('period_id', $activePeriod->id)
+                ->where('kategori', 'pemain')
                 ->orderBy('peringkat')
                 ->limit(5)
                 ->get()
             : collect();
 
-        $totalWeight = Criteria::sum('bobot');
+        $topKiper = $activePeriod
+            ? SawResult::with('member')
+                ->where('period_id', $activePeriod->id)
+                ->where('kategori', 'kiper')
+                ->orderBy('peringkat')
+                ->limit(5)
+                ->get()
+            : collect();
+
+        $pemainWeight = round(Criteria::kategori('pemain')->sum('bobot') * 100, 2);
+        $kiperWeight = round(Criteria::kategori('kiper')->sum('bobot') * 100, 2);
 
         return view('admin.dashboard', compact(
             'activePeriod',
             'totalMembers',
+            'pemainCount',
+            'kiperCount',
             'totalCriteria',
             'totalSessions',
-            'topResults',
-            'totalWeight'
+            'topPemain',
+            'topKiper',
+            'pemainWeight',
+            'kiperWeight'
         ));
     }
 
@@ -46,16 +63,30 @@ class DashboardController extends Controller
         $member = $user->member;
         $activePeriod = Period::where('is_active', true)->first();
 
-        $totalSessions = $activePeriod
-            ? TrainingSession::where('period_id', $activePeriod->id)->count()
-            : 0;
+        $periodSessions = $activePeriod
+            ? TrainingSession::where('period_id', $activePeriod->id)->get(['id', 'tanggal'])
+            : collect();
 
-        $attendedCount = ($member && $activePeriod)
+        $myAttendanceIds = ($member && $activePeriod)
             ? $member->attendances()
-                ->where('status', 'hadir')
-                ->whereHas('session', fn ($q) => $q->where('period_id', $activePeriod->id))
-                ->count()
-            : 0;
+                ->whereIn('session_id', $periodSessions->pluck('id'))
+                ->get(['session_id', 'status'])
+                ->keyBy('session_id')
+            : collect();
+
+        $totalSessions = 0;
+        $attendedCount = 0;
+        foreach ($periodSessions as $s) {
+            $att = $myAttendanceIds->get($s->id);
+            $joined = $member ? $member->hasJoinedOn($s->tanggal->format('Y-m-d')) : true;
+            if (! $joined && ! $att) {
+                continue;
+            }
+            $totalSessions++;
+            if ($att && $att->status === 'hadir') {
+                $attendedCount++;
+            }
+        }
 
         $attendanceRate = $totalSessions > 0
             ? round(($attendedCount / $totalSessions) * 100, 1)

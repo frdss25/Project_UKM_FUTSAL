@@ -58,7 +58,9 @@
                     </div>
 
                     <div class="shrink-0">
-                        @if ($att && $att->status === 'hadir')
+                        @if ($s->is_before_join)
+                            <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border divider text-[#7c807a] rounded-sm">Belum Gabung</span>
+                        @elseif ($att && $att->status === 'hadir')
                             <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#15803d] text-white rounded-sm">Hadir</span>
                         @elseif ($att && $att->status === 'izin')
                             <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-amber-500 text-amber-700 dark:text-amber-300 rounded-sm">Izin</span>

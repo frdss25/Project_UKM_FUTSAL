@@ -43,20 +43,27 @@
                 <p class="text-[11px] text-[#7c807a] mt-1.5 tabular">{{ $attendedCount }}/{{ $totalSessions }} sesi</p>
             </div>
 
+            @php
+                $predikatShort = '—';
+                if ($myResult) {
+                    $s100 = $myResult->total_nilai * 100;
+                    $predikatShort = $s100 >= 85 ? 'Sangat Baik' : ($s100 >= 70 ? 'Baik' : ($s100 >= 55 ? 'Cukup' : 'Pembinaan'));
+                }
+            @endphp
             <div class="p-4 sm:p-5">
-                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Peringkat</p>
-                <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular mt-1.5">
-                    {{ $myResult ? '#' . $myResult->peringkat : '—' }}
+                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Predikat</p>
+                <p class="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none mt-2.5">
+                    {{ $predikatShort }}
                 </p>
-                <p class="text-[11px] text-[#7c807a] mt-1.5">Periode ini</p>
+                <p class="text-[11px] text-[#7c807a] mt-1.5">{{ $myResult ? 'Hasil evaluasi' : 'Belum ada' }}</p>
             </div>
 
             <div class="p-4 sm:p-5">
                 <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#636661] dark:text-[#8c968f]">Skor Akhir</p>
                 <p class="font-display text-4xl sm:text-5xl font-extrabold leading-none tabular mt-1.5">
-                    {{ $myResult ? number_format($myResult->total_nilai, 2) : '—' }}
+                    {{ $myResult ? number_format($myResult->total_nilai * 100, 1) : '—' }}
                 </p>
-                <p class="text-[11px] text-[#7c807a] mt-1.5">{{ $myResult ? 'Nilai akhir' : 'Belum ada' }}</p>
+                <p class="text-[11px] text-[#7c807a] mt-1.5">{{ $myResult ? 'Skala 0–100' : 'Belum ada' }}</p>
             </div>
         </div>
 
@@ -92,10 +99,18 @@
 
             <a href="{{ route('member.ranking') }}" class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] dark:hover:bg-white/[0.02] transition">
                 <div>
-                    <div class="font-semibold">Rincian Nilai & Klasemen</div>
-                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Transparansi skor per kriteria dan peringkat klub</div>
+                    <div class="font-semibold">Rincian Nilai Saya</div>
+                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Lihat skor akhir, predikat, dan evaluasi per aspek</div>
                 </div>
                 <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Lihat →</span>
+            </a>
+
+            <a href="{{ route('password.edit') }}" class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] dark:hover:bg-white/[0.02] transition">
+                <div>
+                    <div class="font-semibold">Ubah Password Akun</div>
+                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Ganti password default (NIM) dengan password pribadi</div>
+                </div>
+                <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Atur →</span>
             </a>
         </div>
     </section>
