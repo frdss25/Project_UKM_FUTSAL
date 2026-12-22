@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Logo UKM Futsal">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="45%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="wingLeft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </radialGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#064e3b" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Main Athletic Shield -->
+  <g filter="url(#softShadow)">
+    <path d="M120 14 L204 42 L198 124 C194 174 160 206 120 226 C80 206 46 174 42 124 L36 42 Z"
+          fill="url(#shieldGrad)"/>
+    <path d="M120 24 L194 49 L188.5 123 C185 168 155 196 120 214 C85 196 55 168 51.5 123 L46 49 Z"
+          fill="url(#innerGrad)" stroke="#a7f3d0" stroke-width="2" stroke-opacity="0.7"/>
+  </g>
+
+  <!-- Subtle diagonal gloss highlight on shield -->
+  <path d="M120 24 L194 49 L190 92 Q120 62 50 96 L46 49 Z"
+        fill="#ffffff" fill-opacity="0.09"/>
+
+  <!-- Dynamic Wing / Motion Flames -->
+  <path d="M120 138 C92 132 72 110 64 78 C78 88 92 92 104 91 C92 78 82 64 78 52 C96 68 110 82 120 96 Z"
+        fill="url(#wingLeft)" opacity="0.92"/>
+  <path d="M120 138 C148 132 168 110 176 78 C162 88 148 92 136 91 C148 78 158 64 162 52 C144 68 130 82 120 96 Z"
+        fill="url(#wingLeft)" opacity="0.92"/>
+
+  <!-- Futsal Ball -->
+  <g transform="translate(120, 102)">
+    <circle cx="0" cy="0" r="36" fill="url(#ballGrad)" stroke="#064e3b" stroke-width="2.5"/>
+    <!-- Center pentagon -->
+    <polygon points="0,-13 12.5,-4 7.8,10.5 -7.8,10.5 -12.5,-4" fill="#064e3b"/>
+    <!-- Connecting panel seams -->
+    <g stroke="#064e3b" stroke-width="2.3" stroke-linecap="round" fill="none">
+      <line x1="0" y1="-13" x2="0" y2="-28"/>
+      <line x1="12.5" y1="-4" x2="26.5" y2="-9"/>
+      <line x1="7.8" y1="10.5" x2="17.5" y2="23.5"/>
+      <line x1="-7.8" y1="10.5" x2="-17.5" y2="23.5"/>
+      <line x1="-12.5" y1="-4" x2="-26.5" y2="-9"/>
+    </g>
+    <!-- Outer clipped edge shapes -->
+    <path d="M-11,-34 Q0,-26 11,-34 A36,36 0 0,0 -11,-34 Z" fill="#059669"/>
+    <path d="M29,-20 Q23,-9 34,-2 A36,36 0 0,0 29,-20 Z" fill="#059669"/>
+    <path d="M-29,-20 Q-23,-9 -34,-2 A36,36 0 0,1 -29,-20 Z" fill="#059669"/>
+    <path d="M12,34 Q17,22 28,22 A36,36 0 0,1 12,34 Z" fill="#059669"/>
+    <path d="M-12,34 Q-17,22 -28,22 A36,36 0 0,0 -12,34 Z" fill="#059669"/>
+    <!-- Subtle specular shine -->
+    <ellipse cx="-11" cy="-16" rx="8" ry="4" transform="rotate(-32 -11 -16)" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+
+  <!-- Subtle Star Accent Top -->
+  <polygon points="120,38 123,46 131.5,46 124.5,51 127,59 120,54 113,59 115.5,51 108.5,46 117,46"
+           fill="#6ee7b7"/>
+
+  <!-- Banner Ribbon "UKM FUTSAL" -->
+  <g>
+    <path d="M26 150 L214 150 L204 182 L120 192 L36 182 Z"
+          fill="url(#ribbonGrad)" stroke="#a7f3d0" stroke-width="2"/>
+    <text x="120" y="172" text-anchor="middle" fill="#ffffff"
+          font-family="'Plus Jakarta Sans', Arial, sans-serif"
+          font-size="22" font-weight="800" letter-spacing="2.5">UKM FUTSAL</text>
+    <text x="120" y="185" text-anchor="middle" fill="#a7f3d0"
+          font-family="'Plus Jakarta Sans', Arial, sans-serif"
+          font-size="7.5" font-weight="700" letter-spacing="3">UIN SAIZU</text>
+  </g>
+</svg>
