@@ -74,21 +74,21 @@
             <h2 class="font-display text-base font-extrabold uppercase tracking-wide">Aksi Anggota</h2>
         </div>
         <div class="divide-y divider text-sm">
-            <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-[#8c918b]">
+            <a href="{{ route('member.scan') }}" class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] dark:hover:bg-white/[0.02] transition">
                 <div>
-                    <div class="font-semibold text-[#4b4f4a] dark:text-[#b5bdb7]">Scan QR Absensi</div>
-                    <div class="text-xs text-[#7c807a]">Catat kehadiran sesi latihan lewat kamera HP</div>
+                    <div class="font-semibold">Scan QR Absensi</div>
+                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Catat kehadiran sesi latihan lewat kamera HP</div>
                 </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider border divider px-2 py-0.5 rounded-sm shrink-0">Tahap 3</span>
-            </div>
+                <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Buka →</span>
+            </a>
 
-            <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-[#8c918b]">
+            <a href="{{ route('member.attendances') }}" class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] dark:hover:bg-white/[0.02] transition">
                 <div>
-                    <div class="font-semibold text-[#4b4f4a] dark:text-[#b5bdb7]">Riwayat Kehadiran</div>
-                    <div class="text-xs text-[#7c807a]">Rekap hadir, izin, dan jam scan per sesi</div>
+                    <div class="font-semibold">Riwayat Kehadiran</div>
+                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Rekap hadir, izin, dan jam scan per sesi</div>
                 </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider border divider px-2 py-0.5 rounded-sm shrink-0">Tahap 3</span>
-            </div>
+                <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Lihat →</span>
+            </a>
 
             <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-[#8c918b]">
                 <div>

@@ -33,7 +33,9 @@
                 <div class="font-display text-5xl font-extrabold leading-none tabular mt-2">
                     {{ str_pad($totalSessions, 2, '0', STR_PAD_LEFT) }}
                 </div>
-                <span class="text-xs text-[#7c807a] mt-3 inline-block">Periode berjalan</span>
+                <a href="{{ route('admin.sessions.index') }}" class="text-xs font-semibold text-[#15803d] dark:text-[#4ade80] hover:underline mt-3 inline-block">
+                    Kelola sesi & QR
+                </a>
             </div>
 
             <div class="p-5 flex flex-col justify-between border-l divider lg:border-l-0">

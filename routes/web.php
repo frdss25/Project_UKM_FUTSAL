@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\CriteriaController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\PeriodController;
+use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Member\AttendanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -29,8 +31,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/criteria', [CriteriaController::class, 'index'])->name('criteria.index');
     Route::put('/criteria/weights', [CriteriaController::class, 'updateWeights'])->name('criteria.weights');
     Route::put('/criteria/{criterion}/sub', [CriteriaController::class, 'updateSubCriteria'])->name('criteria.sub');
+
+    Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
+    Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
+    Route::get('/sessions/{session}', [SessionController::class, 'show'])->name('sessions.show');
+    Route::post('/sessions/{session}/refresh-qr', [SessionController::class, 'refreshQr'])->name('sessions.refresh-qr');
+    Route::get('/sessions/{session}/attendees', [SessionController::class, 'attendees'])->name('sessions.attendees');
+    Route::post('/sessions/{session}/manual-attendance', [SessionController::class, 'manualAttendance'])->name('sessions.manual');
+    Route::patch('/sessions/{session}/toggle', [SessionController::class, 'toggleStatus'])->name('sessions.toggle');
+    Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 });
 
 Route::middleware(['auth', 'role:anggota'])->prefix('member')->name('member.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'member'])->name('dashboard');
+    Route::get('/scan', [AttendanceController::class, 'showScanner'])->name('scan');
+    Route::post('/scan', [AttendanceController::class, 'submitScan'])->name('scan.submit');
+    Route::get('/attendances', [AttendanceController::class, 'history'])->name('attendances');
 });
