@@ -8,7 +8,7 @@ Aplikasi web berbasis **Laravel** untuk membantu pengurus UKM Olahraga cabang Fu
 - [x] **Tahap 1 — Setup & Database:** Inisialisasi Laravel, konfigurasi Docker Compose, migrasi 9 tabel, dan seeder data awal.
 - [x] **Tahap 2 — Autentikasi, Dashboard & Master Data:** Login multi-role (Admin & Anggota), CRUD Periode Penilaian, CRUD Anggota (otomatis membuat akun login), CRUD Kriteria & Bobot SAW (validasi total = 100%) beserta rubrik penilaian.
 - [x] **Tahap 3 — Sesi Latihan & Scan QR Absensi:** Generator QR dinamis (Admin), scanner kamera QR (Anggota), validasi anti double-scan, fallback manual, dan riwayat kehadiran.
-- [ ] **Tahap 4 — Engine SAW & Laporan PDF:** Sinkronisasi kehadiran ke C1, input nilai C2–C5, tampilan matriks keputusan, normalisasi, nilai preferensi ($V_i$), klasemen, transparansi anggota, dan export PDF.
+- [x] **Tahap 4 — Engine SAW & Laporan PDF:** Sinkronisasi kehadiran ke C1, input nilai C2–C5, tampilan matriks keputusan, normalisasi, nilai preferensi ($V_i$), klasemen, transparansi anggota, dan export PDF.
 - [ ] **Tahap 5 — Pengujian:** *Black Box Testing* (BB-01 s/d BB-08), validasi Excel manual vs sistem, dan uji *Usability* (SUS).
 
 ## Cara Menjalankan (Lokal)

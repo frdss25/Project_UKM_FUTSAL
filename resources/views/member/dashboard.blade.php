@@ -90,13 +90,13 @@
                 <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Lihat →</span>
             </a>
 
-            <div class="px-5 py-3.5 flex items-center justify-between gap-3 text-[#8c918b]">
+            <a href="{{ route('member.ranking') }}" class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] dark:hover:bg-white/[0.02] transition">
                 <div>
-                    <div class="font-semibold text-[#4b4f4a] dark:text-[#b5bdb7]">Rincian Nilai & Klasemen</div>
-                    <div class="text-xs text-[#7c807a]">Transparansi skor per kriteria dan peringkat klub</div>
+                    <div class="font-semibold">Rincian Nilai & Klasemen</div>
+                    <div class="text-xs text-[#636661] dark:text-[#8c968f]">Transparansi skor per kriteria dan peringkat klub</div>
                 </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider border divider px-2 py-0.5 rounded-sm shrink-0">Tahap 4</span>
-            </div>
+                <span class="text-xs font-bold text-[#15803d] dark:text-[#4ade80] shrink-0">Lihat →</span>
+            </a>
         </div>
     </section>
 

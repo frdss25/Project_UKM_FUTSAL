@@ -1,12 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\AssessmentController;
 use App\Http\Controllers\Admin\CriteriaController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\PeriodController;
+use App\Http\Controllers\Admin\SawController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Member\AttendanceController;
+use App\Http\Controllers\Member\RankingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -40,6 +43,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/sessions/{session}/manual-attendance', [SessionController::class, 'manualAttendance'])->name('sessions.manual');
     Route::patch('/sessions/{session}/toggle', [SessionController::class, 'toggleStatus'])->name('sessions.toggle');
     Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
+
+    Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+    Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+    Route::post('/assessments/sync-attendance', [AssessmentController::class, 'syncAttendance'])->name('assessments.sync');
+
+    Route::get('/saw', [SawController::class, 'index'])->name('saw.index');
+    Route::post('/saw/calculate', [SawController::class, 'calculate'])->name('saw.calculate');
+    Route::get('/saw/export-pdf', [SawController::class, 'exportPdf'])->name('saw.pdf');
 });
 
 Route::middleware(['auth', 'role:anggota'])->prefix('member')->name('member.')->group(function () {
@@ -47,4 +58,5 @@ Route::middleware(['auth', 'role:anggota'])->prefix('member')->name('member.')->
     Route::get('/scan', [AttendanceController::class, 'showScanner'])->name('scan');
     Route::post('/scan', [AttendanceController::class, 'submitScan'])->name('scan.submit');
     Route::get('/attendances', [AttendanceController::class, 'history'])->name('attendances');
+    Route::get('/ranking', [RankingController::class, 'index'])->name('ranking');
 });

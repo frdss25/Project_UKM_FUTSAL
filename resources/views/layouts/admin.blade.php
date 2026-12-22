@@ -172,24 +172,20 @@
                 </svg>
                 <span>Sesi & QR</span>
             </a>
-            <div class="flex items-center justify-between px-5 py-2.5 text-[#9a9d97] dark:text-[#555e58] border-l-[3px] border-transparent cursor-not-allowed">
-                <span class="flex items-center gap-3 font-medium">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
-                    <span>Input Nilai</span>
-                </span>
-                <span class="text-[9px] font-bold uppercase tracking-wider border border-current px-1.5 py-0.5 rounded">T4</span>
-            </div>
-            <div class="flex items-center justify-between px-5 py-2.5 text-[#9a9d97] dark:text-[#555e58] border-l-[3px] border-transparent cursor-not-allowed">
-                <span class="flex items-center gap-3 font-medium">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                    </svg>
-                    <span>Klasemen & PDF</span>
-                </span>
-                <span class="text-[9px] font-bold uppercase tracking-wider border border-current px-1.5 py-0.5 rounded">T4</span>
-            </div>
+            <a href="{{ route('admin.assessments.index') }}"
+               class="flex items-center gap-3 px-5 py-2.5 font-semibold transition {{ request()->routeIs('admin.assessments.*') ? 'nav-active' : 'border-l-[3px] border-transparent text-[#4b4f4a] dark:text-[#aeb6b0] hover:bg-[#f6f6f3] dark:hover:bg-white/5' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span>Input Nilai</span>
+            </a>
+            <a href="{{ route('admin.saw.index') }}"
+               class="flex items-center gap-3 px-5 py-2.5 font-semibold transition {{ request()->routeIs('admin.saw.*') ? 'nav-active' : 'border-l-[3px] border-transparent text-[#4b4f4a] dark:text-[#aeb6b0] hover:bg-[#f6f6f3] dark:hover:bg-white/5' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span>Klasemen & PDF</span>
+            </a>
         </nav>
 
         {{-- Account Footer --}}

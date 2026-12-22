@@ -94,9 +94,10 @@
                    class="h-full flex items-center border-b-2 transition {{ request()->routeIs('member.attendances') ? 'border-[#15803d] text-[#111312] dark:text-white' : 'border-transparent text-[#636661] hover:text-[#111312] dark:hover:text-white' }}">
                     Riwayat
                 </a>
-                <span class="h-full flex items-center border-b-2 border-transparent text-[#a3a6a0] dark:text-[#555e58] cursor-not-allowed">
+                <a href="{{ route('member.ranking') }}"
+                   class="h-full flex items-center border-b-2 transition {{ request()->routeIs('member.ranking') ? 'border-[#15803d] text-[#111312] dark:text-white' : 'border-transparent text-[#636661] hover:text-[#111312] dark:hover:text-white' }}">
                     Nilai
-                </span>
+                </a>
             </nav>
 
             <div class="flex items-center gap-2">
@@ -155,12 +156,12 @@
             </svg>
             <span>Riwayat</span>
         </a>
-        <div class="flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-[#9a9d97] dark:text-[#555e58]">
+        <a href="{{ route('member.ranking') }}" class="flex flex-col items-center justify-center gap-0.5 border-t-2 {{ request()->routeIs('member.ranking') ? 'border-[#15803d] text-[#15803d] dark:text-[#4ade80]' : 'border-transparent text-[#636661] dark:text-[#9ea8a1]' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
             </svg>
             <span>Nilai</span>
-        </div>
+        </a>
         <form action="{{ route('logout') }}" method="POST" class="flex items-center justify-center border-t-2 border-transparent">
             @csrf
             <button type="submit" class="flex flex-col items-center justify-center gap-0.5 text-[#636661] dark:text-[#9ea8a1] cursor-pointer">
